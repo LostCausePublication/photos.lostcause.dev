@@ -1,0 +1,57 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://photos.lostcause.dev/#website",
+      "url": "https://photos.lostcause.dev/",
+      "name": "Photo Editor",
+      "description": "Free browser-based photo editor. The photo stays on your device.",
+      "inLanguage": "en-US",
+      "publisher": { "@id": "https://photos.lostcause.dev/#organization" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://photos.lostcause.dev/#organization",
+      "name": "Photo Editor",
+      "url": "https://photos.lostcause.dev/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://photos.lostcause.dev/android-chrome-512x512.png",
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://photos.lostcause.dev/#app",
+      "name": "Photo Editor",
+      "url": "https://photos.lostcause.dev/",
+      "description": "Free online photo editor. Resize images for Instagram, X, Facebook and YouTube, adjust exposure and filters, blur a region, add a text watermark, and export as PNG or JPEG.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Works in modern browsers.",
+      "isAccessibleForFree": true,
+      "inLanguage": "en-US",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Upload, drag-and-drop, or paste images",
+        "Social media size presets for Instagram, X, Facebook and YouTube",
+        "Custom output dimensions and frame background color",
+        "Exposure, brightness, contrast, saturation, hue, blur, grayscale, sepia, shadows, highlights and black point",
+        "Blur regions you can move and resize",
+        "Text watermarks with font, weight, size, color and position controls",
+        "Export as PNG or JPEG with quality control",
+        "Download or copy to clipboard",
+        "No account or signup required",
+        "Runs entirely in the browser"
+      ],
+      "screenshot": "https://photos.lostcause.dev/ogimage.png",
+      "publisher": { "@id": "https://photos.lostcause.dev/#organization" }
+    }
+  ]
+}

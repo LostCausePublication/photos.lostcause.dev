@@ -1,0 +1,27 @@
+---
+import { brand } from '../data/brand';
+
+const path = Astro.url.pathname;
+const nav = [
+  ['/media-kit/', 'Media kit'],
+  ['/privacy/', 'Privacy'],
+  ['/terms/', 'Terms'],
+] as const;
+---
+
+<header class="site-header">
+  <a class="site-brand" href="/">
+    <img src="/logo.svg" alt="" width="24" height="24" />
+    {brand.name}
+  </a>
+  <nav class="site-nav" aria-label="Pages">
+    {
+      nav.map(([href, label]) => (
+        <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+  <a class="site-cta" href="/">Edit a photo</a>
+</header>

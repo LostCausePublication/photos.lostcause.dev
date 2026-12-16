@@ -1,0 +1,337 @@
+---
+import Base from '../layouts/Base.astro';
+import { brand } from '../data/brand';
+import {
+  ADJUSTMENT_SLIDERS,
+  FOLD_KEYS,
+  SIZE_PRESETS,
+  WATERMARK_FONTS,
+  WATERMARK_POSITIONS,
+  WEIGHT_LABELS,
+  createDefaultSettings,
+  weightsFor,
+} from '../lib/settings';
+
+const defaults = createDefaultSettings();
+const defaultWeights = weightsFor(defaults.watermarkFont);
+---
+
+<Base app title={`${brand.name} — ${brand.tagline}`} description={brand.description}>
+  <main class="app" id="main-content">
+    <div class="layout">
+      <div class="workspace" id="workspace">
+        <div
+          class="drop-zone"
+          id="drop-zone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload an image by clicking, dragging and dropping, or pasting from clipboard"
+        >
+          <input id="drop-file" type="file" accept="image/*" hidden />
+          <h2 class="drop-title">Drop an image here or click to upload</h2>
+          <p class="drop-hint">You can also paste with <kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd></p>
+        </div>
+
+        <div class="canvas-area" id="canvas-area" hidden>
+          <div class="zoom-toolbar">
+            <div class="zoom-toolbar-controls">
+              <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+              <span class="zoom-label" id="zoom-label">Fit</span>
+              <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+              <button type="button" class="zoom-btn zoom-btn-text" id="zoom-100">100%</button>
+              <button type="button" class="zoom-btn zoom-btn-text" id="zoom-fit">Fit</button>
+            </div>
+          </div>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <div class="canvas-stage" id="canvas-stage">
+              <canvas class="preview-canvas" id="preview-canvas"></canvas>
+              <div class="edit-overlay" id="edit-overlay" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <header class="sidebar-header">
+          <h1>
+            <img class="logo" src="/logo.svg" alt="" width="24" height="24" />
+            {brand.name}
+          </h1>
+          <p class="subtitle">{brand.tagline}</p>
+        </header>
+
+        <div class="btn-row btn-row-upload">
+          <button type="button" class="btn btn-upload" id="upload-image">Upload image</button>
+          <button type="button" class="btn btn-remove" id="remove-image" hidden>Remove image</button>
+        </div>
+        <input id="file-input" type="file" accept="image/*" hidden />
+        <p class="image-info" id="image-info" hidden></p>
+
+        <details class="fold" data-fold={FOLD_KEYS.output} open>
+          <summary>Output size</summary>
+          <div class="fold-body">
+            <label class="field">
+              <span>Preset</span>
+              <select id="size-preset">
+                {
+                  SIZE_PRESETS.map((group) => (
+                    <optgroup label={group.group}>
+                      {group.options.map((option) => (
+                        <option value={option.value} selected={option.value === defaults.sizePreset}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))
+                }
+              </select>
+            </label>
+            <div class="field-row" id="custom-size" hidden>
+              <label class="field">
+                <span>Width</span>
+                <input id="output-width" type="number" min="100" max="5000" value={defaults.outputWidth} />
+              </label>
+              <label class="field">
+                <span>Height</span>
+                <input id="output-height" type="number" min="100" max="5000" value={defaults.outputHeight} />
+              </label>
+            </div>
+            <label class="field">
+              <span>Frame background</span>
+              <input id="background-color" type="color" value={defaults.backgroundColor} />
+            </label>
+            <button type="button" class="btn btn-text" id="reset-fit">Reset image fit</button>
+          </div>
+        </details>
+
+        <details class="fold" data-fold={FOLD_KEYS.adjustments} open>
+          <summary>Adjustments</summary>
+          <div class="fold-body">
+            {
+              ADJUSTMENT_SLIDERS.map((slider) => {
+                const value = defaults[slider.id];
+                const shown = slider.float ? value : Math.round(value);
+                return (
+                  <label
+                    class="field slider-field"
+                    data-slider={slider.id}
+                    data-min={slider.min}
+                    data-max={slider.max}
+                    data-step={slider.step}
+                    data-snap={slider.snap}
+                    data-float={slider.float ? '1' : '0'}
+                    data-suffix={slider.suffix}
+                    data-debounce="1"
+                  >
+                    <span class="slider-label-row">
+                      {slider.label}
+                      <button type="button" class="value-btn" data-value-btn>
+                        {shown}{slider.suffix}
+                      </button>
+                      <span class="value-edit" hidden>
+                        <input class="value-input" type="number" min={slider.min} max={slider.max} step={slider.step} />
+                        <button type="button" class="value-ok">OK</button>
+                      </span>
+                    </span>
+                    <input type="range" min={slider.min} max={slider.max} step={slider.step} value={value} />
+                  </label>
+                );
+              })
+            }
+            <button type="button" class="btn btn-text" id="reset-filters">Reset filters</button>
+          </div>
+        </details>
+
+        <details class="fold" data-fold={FOLD_KEYS.blur}>
+          <summary>Blur regions</summary>
+          <div class="fold-body">
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="add-blur">Add blur area</button>
+            </div>
+            <p class="hint" id="blur-empty">Add one or more blur regions, then move and resize them on the preview.</p>
+            <div id="blur-editor" hidden>
+              <label class="field">
+                <span>Active region</span>
+                <select id="blur-select"></select>
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>X</span>
+                  <input id="blur-x" type="number" />
+                </label>
+                <label class="field">
+                  <span>Y</span>
+                  <input id="blur-y" type="number" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Width</span>
+                  <input id="blur-width" type="number" min="10" />
+                </label>
+                <label class="field">
+                  <span>Height</span>
+                  <input id="blur-height" type="number" min="10" />
+                </label>
+              </div>
+              <label class="field slider-field" data-blur="amount" data-min="1" data-max="40" data-step="0.5" data-snap="0" data-float="1" data-suffix="px">
+                <span class="slider-label-row">
+                  Blur amount
+                  <button type="button" class="value-btn" data-value-btn>10px</button>
+                  <span class="value-edit" hidden>
+                    <input class="value-input" type="number" min="1" max="40" step="0.5" />
+                    <button type="button" class="value-ok">OK</button>
+                  </span>
+                </span>
+                <input type="range" min="1" max="40" step="0.5" value="10" />
+              </label>
+              <label class="field slider-field" data-blur="radius" data-min="0" data-max="200" data-step="1" data-snap="0" data-float="0" data-suffix="px">
+                <span class="slider-label-row">
+                  Corner roundness
+                  <button type="button" class="value-btn" data-value-btn>12px</button>
+                  <span class="value-edit" hidden>
+                    <input class="value-input" type="number" min="0" max="200" step="1" />
+                    <button type="button" class="value-ok">OK</button>
+                  </span>
+                </span>
+                <input type="range" min="0" max="200" step="1" value="12" />
+              </label>
+              <label class="field slider-field" data-blur="opacity" data-min="10" data-max="100" data-step="1" data-snap="0" data-float="0" data-suffix="%">
+                <span class="slider-label-row">
+                  Opacity
+                  <button type="button" class="value-btn" data-value-btn>100%</button>
+                  <span class="value-edit" hidden>
+                    <input class="value-input" type="number" min="10" max="100" step="1" />
+                    <button type="button" class="value-ok">OK</button>
+                  </span>
+                </span>
+                <input type="range" min="10" max="100" step="1" value="100" />
+              </label>
+              <p class="hint">Drag regions on the preview or use handles to resize.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-remove" id="blur-remove">Remove selected</button>
+                <button type="button" class="btn btn-text" id="blur-clear">Clear all</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="fold" data-fold={FOLD_KEYS.watermark}>
+          <summary>Watermark</summary>
+          <div class="fold-body">
+            <label class="field checkbox-field">
+              <input id="watermark-enabled" type="checkbox" checked={defaults.watermarkEnabled} />
+              <span>Enable watermark</span>
+            </label>
+            <label class="field">
+              <span>Text</span>
+              <input id="watermark-text" type="text" placeholder="Your watermark text" value={defaults.watermarkText} />
+            </label>
+            <div class="field">
+              <span>Position</span>
+              <div class="position-grid" id="position-grid">
+                {
+                  WATERMARK_POSITIONS.map((position) => (
+                    <button
+                      type="button"
+                      class:list={['pos-btn', { active: position.id === defaults.watermarkPosition }]}
+                      data-position={position.id}
+                      title={position.id.replace(/-/g, ' ')}
+                    >
+                      {position.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+            <label class="field">
+              <span>Font</span>
+              <select id="watermark-font">
+                {
+                  WATERMARK_FONTS.map((font) => (
+                    <option value={font.family} selected={font.family === defaults.watermarkFont}>
+                      {font.family}
+                    </option>
+                  ))
+                }
+              </select>
+            </label>
+            <label class="field">
+              <span>Weight</span>
+              <select id="watermark-weight">
+                {
+                  defaultWeights.map((weight) => (
+                    <option value={weight} selected={weight === defaults.watermarkWeight}>
+                      {WEIGHT_LABELS[weight]}
+                    </option>
+                  ))
+                }
+              </select>
+            </label>
+            <label class="field slider-field" data-slider="watermarkSize" data-min="12" data-max="200" data-step="1" data-snap="0" data-float="0" data-suffix="px">
+              <span class="slider-label-row">
+                Size
+                <button type="button" class="value-btn" data-value-btn>{defaults.watermarkSize}px</button>
+                <span class="value-edit" hidden>
+                  <input class="value-input" type="number" min="12" max="200" step="1" />
+                  <button type="button" class="value-ok">OK</button>
+                </span>
+              </span>
+              <input type="range" min="12" max="200" step="1" value={defaults.watermarkSize} />
+            </label>
+            <label class="field">
+              <span>Color</span>
+              <input id="watermark-color" type="color" value={defaults.watermarkColor} />
+            </label>
+            <label class="field slider-field" data-slider="watermarkOpacity" data-min="0" data-max="100" data-step="1" data-snap="80" data-float="0" data-suffix="%">
+              <span class="slider-label-row">
+                Opacity
+                <button type="button" class="value-btn" data-value-btn>{defaults.watermarkOpacity}%</button>
+                <span class="value-edit" hidden>
+                  <input class="value-input" type="number" min="0" max="100" step="1" />
+                  <button type="button" class="value-ok">OK</button>
+                </span>
+              </span>
+              <input type="range" min="0" max="100" step="1" value={defaults.watermarkOpacity} />
+            </label>
+            <p class="hint" id="watermark-hint" hidden>Drag on the preview to position the watermark.</p>
+          </div>
+        </details>
+
+        <details class="fold" data-fold={FOLD_KEYS.export}>
+          <summary>Export</summary>
+          <div class="fold-body">
+            <label class="field">
+              <span>Format</span>
+              <select id="export-format">
+                <option value="png" selected={defaults.exportFormat === 'png'}>PNG</option>
+                <option value="jpeg" selected={defaults.exportFormat === 'jpeg'}>JPEG</option>
+              </select>
+            </label>
+            <label class="field slider-field" id="export-quality-field" data-slider="exportQuality" data-min="50" data-max="100" data-step="1" data-snap="0" data-float="0" data-suffix="%" hidden>
+              <span class="slider-label-row">
+                JPEG quality
+                <button type="button" class="value-btn" data-value-btn>{Math.round(defaults.exportQuality * 100)}%</button>
+                <span class="value-edit" hidden>
+                  <input class="value-input" type="number" min="50" max="100" step="1" />
+                  <button type="button" class="value-ok">OK</button>
+                </span>
+              </span>
+              <input type="range" min="50" max="100" step="1" value={Math.round(defaults.exportQuality * 100)} />
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="download-image">Download</button>
+              <button type="button" class="btn btn-primary" id="copy-image">Copy to clipboard</button>
+            </div>
+            <p class="status" id="export-status" hidden></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { startEditor } from '../scripts/editor';
+  startEditor();
+</script>

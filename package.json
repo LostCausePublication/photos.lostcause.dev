@@ -1,0 +1,37 @@
+{
+  "name": "photo-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Edit a photo in the browser and download a PNG or JPEG. The photo stays on your device.",
+  "license": "MIT",
+  "author": "Razvan Muntian",
+  "homepage": "https://github.com/LostCausePublication/photos.lostcause.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LostCausePublication/photos.lostcause.dev.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LostCausePublication/photos.lostcause.dev/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.2.7",
+    "@fontsource/miriam-libre": "^5.2.8",
+    "@fontsource/pacifico": "^5.2.7",
+    "@fontsource/playfair-display": "^5.2.8",
+    "@fontsource/roboto": "^5.2.9",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

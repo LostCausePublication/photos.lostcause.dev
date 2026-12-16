@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { brand } from '../data/brand';
+---
+
+<Base title={`Terms of use — ${brand.name}`} description={`${brand.name} is free, runs in the browser, and does not receive your photo.`}>
+  <main class="page" id="main-content">
+    <p class="eyebrow">Legal</p>
+    <h1>Terms of use</h1>
+    <p class="lede">Effective date: December 16, 2026.</p>
+    <p>{brand.name} is a free website published by {brand.author.name}. It runs in your browser. There is no account and no server that receives the photo.</p>
+
+    <h2>The tool</h2>
+    <p>You edit a photo, then download a PNG or JPEG or copy it to the clipboard. The file is created on your device. {brand.name} does not send it anywhere. You send it yourself, if you choose to.</p>
+    <p>The draft stays in this browser until you remove the image or remove site data for this address. A private window, another device, or a cleared browser does not have a copy. There is no backup to restore.</p>
+
+    <h2>Your photo</h2>
+    <p>You are responsible for the image you edit, the watermark you add, and how you use the download. The tool does not check whether you have the right to use the photo. It is not legal advice.</p>
+    <p>Do not use the tool to make an image you know is fraudulent or that you do not have the right to publish.</p>
+
+    <h2>No warranty</h2>
+    <p>The site is provided as is, without a warranty. {brand.author.name} is not liable for a lost draft, a download that does not look the way you expected, or how you use the file.</p>
+    <p>The site can change or go away. There is no account to cancel.</p>
+
+    <h2>More</h2>
+    <p>Read the <a href="/privacy/">privacy page</a>. Questions can go through <a href={brand.author.url}>{brand.author.url.replace('https://', '')}</a> or the <a href={brand.repository}>source repository</a>.</p>
+  </main>
+</Base>

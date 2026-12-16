@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import { brand } from '../../data/brand';
+
+const colors = [
+  ['Lime', brand.colors.lime, 'Theme color'],
+  ['Logo start', brand.colors.limeStart, 'Top of the mark'],
+  ['Logo end', brand.colors.limeEnd, 'Bottom of the mark'],
+  ['Ink', brand.colors.ink, 'Text and buttons'],
+  ['Muted', brand.colors.muted, 'Secondary text'],
+  ['Line', brand.colors.line, 'Borders'],
+  ['Background', brand.colors.background, 'Page background'],
+  ['Surface', brand.colors.surface, 'Panels'],
+] as const;
+---
+
+<Base title={`Media kit — ${brand.name}`} description={`Name, description, colors, fonts, and logo for writing about ${brand.name}.`}>
+  <main class="page" id="main-content">
+    <p class="eyebrow">Press</p>
+    <h1>Media kit</h1>
+    <p class="lede">Name, description, colors, fonts, and logo for writing about the app. The same facts are in <a href="/media-kit/brand.json">brand.json</a>.</p>
+
+    <section class="kit-section">
+      <h2>Name</h2>
+      <p>Use this name, tagline, and description.</p>
+      <p class="kit-name">{brand.name}</p>
+      <p class="kit-tagline">{brand.tagline}</p>
+      <p>{brand.description}</p>
+    </section>
+
+    <section class="kit-section">
+      <h2>Logo</h2>
+      <p>The mark is a lime square with a black arrow. It is the same file on light and dark backgrounds.</p>
+      <div class="logo-preview">
+        <img src="/logo.svg" alt="Photo Editor logo" width="96" height="96" />
+      </div>
+      <p><a href="/logo.svg" download>Download logo.svg</a></p>
+    </section>
+
+    <section class="kit-section">
+      <h2>Type</h2>
+      <p>The interface uses Miriam Libre, served from this site. Watermarks use the same face plus four others, also served from this site.</p>
+      <ul class="kit-list">
+        <li><strong>Interface.</strong> {brand.fonts.interface}</li>
+        {
+          brand.fonts.watermark.map((family) => (
+            <li>
+              <strong>Watermark.</strong> {family}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="kit-section">
+      <h2>Color</h2>
+      <p>Lime is the theme color and the logo. Ink marks actions. Green and red in the editor only carry meaning: a successful export and an error.</p>
+      <ul class="swatches">
+        {
+          colors.map(([name, hex, note]) => (
+            <li>
+              <span class="swatch-chip" style={`background:${hex}`}></span>
+              <span class="swatch-name">{name}</span>
+              <code>{hex}</code>
+              <span class="swatch-note">{note}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="kit-section">
+      <h2>Files</h2>
+      <ul class="kit-list">
+        <li><a href="/logo.svg">logo.svg</a> Logo</li>
+        <li><a href="/media-kit/brand.json">brand.json</a> Name, colors, fonts, and asset URLs</li>
+      </ul>
+    </section>
+  </main>
+</Base>
